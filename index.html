@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>本地AI聊天 - WebLLM Demo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>本地AI聊天</h1>
+            <p class="subtitle">模型完全在浏览器本地运行，数据不离开你的设备</p>
+        </header>
+
+        <div class="model-section">
+            <select id="model-select">
+                <option value="SmolLM2-360M-Instruct-q4f16_1-MLC">SmolLM2 360M (轻量级，加载快)</option>
+                <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B (均衡选择)</option>
+                <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B (效果更好，需要更多显存)</option>
+                <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi 3.5 Mini (微软出品，推理能力强)</option>
+            </select>
+            <button id="load-btn">加载模型</button>
+        </div>
+
+        <div class="progress-section" id="progress-section">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <p class="progress-text" id="progress-text">准备中...</p>
+        </div>
+
+        <div class="chat-container" id="chat-container">
+            <div class="chat-messages" id="chat-messages">
+                <div class="message system">
+                    <p>选择一个模型并点击"加载模型"开始使用。首次加载需要下载模型文件，请耐心等待。</p>
+                </div>
+            </div>
+
+            <form class="chat-input" id="chat-form">
+                <input type="text" id="user-input" placeholder="输入消息..." disabled>
+                <button type="submit" id="send-btn" disabled>发送</button>
+            </form>
+        </div>
+
+        <footer>
+            <p>基于 <a href="https://webllm.mlc.ai/" target="_blank">WebLLM</a> 构建 | 使用 WebGPU 加速</p>
+        </footer>
+    </div>
+
+    <script type="module" src="main.js"></script>
+</body>
+</html>
