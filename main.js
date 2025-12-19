@@ -11,6 +11,8 @@ const chatMessages = document.getElementById('chat-messages');
 const chatForm = document.getElementById('chat-form');
 const userInput = document.getElementById('user-input');
 const sendBtn = document.getElementById('send-btn');
+const clearCacheBtn = document.getElementById('clear-cache-btn');
+const cacheSizeSpan = document.getElementById('cache-size');
 
 // 全局变量
 let engine = null;
@@ -155,14 +157,88 @@ async function sendMessage(e) {
     userInput.focus();
 }
 
+// 获取缓存大小
+async function updateCacheSize() {
+    try {
+        const cacheNames = await caches.keys();
+        let totalSize = 0;
+
+        for (const name of cacheNames) {
+            const cache = await caches.open(name);
+            const keys = await cache.keys();
+
+            for (const request of keys) {
+                const response = await cache.match(request);
+                if (response) {
+                    const blob = await response.clone().blob();
+                    totalSize += blob.size;
+                }
+            }
+        }
+
+        if (totalSize === 0) {
+            cacheSizeSpan.textContent = '无缓存';
+        } else if (totalSize < 1024 * 1024) {
+            cacheSizeSpan.textContent = `${(totalSize / 1024).toFixed(1)} KB`;
+        } else if (totalSize < 1024 * 1024 * 1024) {
+            cacheSizeSpan.textContent = `${(totalSize / 1024 / 1024).toFixed(1)} MB`;
+        } else {
+            cacheSizeSpan.textContent = `${(totalSize / 1024 / 1024 / 1024).toFixed(2)} GB`;
+        }
+    } catch (error) {
+        console.error('获取缓存大小失败:', error);
+        cacheSizeSpan.textContent = '无法获取';
+    }
+}
+
+// 清除缓存
+async function clearCache() {
+    if (!confirm('确定要清除所有模型缓存吗？下次使用需要重新下载模型。')) {
+        return;
+    }
+
+    clearCacheBtn.disabled = true;
+    clearCacheBtn.textContent = '清除中...';
+
+    try {
+        const cacheNames = await caches.keys();
+
+        for (const name of cacheNames) {
+            await caches.delete(name);
+        }
+
+        // 重置引擎
+        engine = null;
+        userInput.disabled = true;
+        sendBtn.disabled = true;
+        userInput.placeholder = '输入消息...';
+        loadBtn.textContent = '加载模型';
+        progressSection.style.display = 'none';
+        progressFill.style.width = '0%';
+
+        addMessage('system', '模型缓存已清除。如需使用，请重新加载模型。');
+
+        await updateCacheSize();
+
+    } catch (error) {
+        console.error('清除缓存失败:', error);
+        alert('清除缓存失败: ' + error.message);
+    }
+
+    clearCacheBtn.disabled = false;
+    clearCacheBtn.textContent = '清除模型缓存';
+}
+
 // 事件绑定
 loadBtn.addEventListener('click', loadModel);
 chatForm.addEventListener('submit', sendMessage);
+clearCacheBtn.addEventListener('click', clearCache);
 
-// 页面加载时检查WebGPU
+// 页面加载时检查WebGPU并更新缓存大小
 window.addEventListener('load', async () => {
     const supported = await checkWebGPUSupport();
     if (supported) {
         console.log('WebGPU is supported!');
     }
+    await updateCacheSize();
 });
